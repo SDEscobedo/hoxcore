@@ -11,18 +11,26 @@
     const btn = qs('.theme-toggle');
     const root = document.documentElement;
 
+    // Set exactly one of html.dark / html.light. The CSS dark palette also
+    // follows the OS via prefers-color-scheme, so choosing light must add
+    // html.light to override it; removing html.dark alone is not enough.
+    function applyTheme(isDark) {
+      root.classList.toggle('dark', isDark);
+      root.classList.toggle('light', !isDark);
+      if (btn) btn.setAttribute('aria-pressed', String(isDark));
+    }
+
     // Restore saved preference or fall back to OS
     const saved = localStorage.getItem('hxc-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (saved === 'dark' || (!saved && prefersDark)) root.classList.add('dark');
+    applyTheme(saved === 'dark' || (saved !== 'light' && prefersDark));
 
     if (!btn) return;
     btn.addEventListener('click', () => {
-      const isDark = root.classList.toggle('dark');
+      const isDark = !root.classList.contains('dark');
+      applyTheme(isDark);
       localStorage.setItem('hxc-theme', isDark ? 'dark' : 'light');
-      btn.setAttribute('aria-pressed', String(isDark));
     });
-    btn.setAttribute('aria-pressed', String(root.classList.contains('dark')));
   }
 
   /* ── Mobile nav ──────────────────────────────── */
@@ -193,7 +201,6 @@
     initSidebarToggle();
     initExternalLinks();
     initFooterYear();
-    initVersion();
     document.body.classList.add('js-loaded');
   }
 
