@@ -73,6 +73,7 @@
         <li><a href="#init">hxc init</a></li>
         <li><a href="#create">hxc create</a></li>
         <li><a href="#delete">hxc delete</a></li>
+        <li><a href="#push">hxc push</a></li>
         <li><a href="#list">hxc list</a></li>
         <li><a href="#show">hxc show</a></li>
         <li><a href="#edit">hxc edit</a></li>
@@ -246,6 +247,18 @@ hxc delete P-001 --force --registry ~/registries/work
 
 # Delete without commiting to git
 hxc delete P-001 --no-commit</code></pre>
+      </section>
+
+      <section id="push" class="doc-section">
+        <h2>hxc push</h2>
+        <p>Push the registry repository's current Git branch to its upstream.</p>
+        <pre><code class="language-bash">hxc push [--dry-run] [--registry REGISTRY]</code></pre>
+        <ul>
+          <li><code>--dry-run</code> queries the live push destination and lists pending commit subjects without updating either repository.</li>
+          <li><code>--registry</code> selects the registry directory. The command otherwise uses the configured registry or discovers it from the current directory.</li>
+        </ul>
+        <p>If the branch has no upstream, push uses the sole configured remote and sets the upstream. With multiple remotes and no upstream, it lists the choices and stops. The command uses the upstream remote even when Git has a separate push remote configured.</p>
+        <p>Push publishes commits from the entire branch, including commits outside the registry folder. Uncommitted changes trigger a warning. Push stops if the remote has commits missing locally and runs without prompting for credentials. A detached HEAD or a branch without commits produces an error.</p>
       </section>
 
       <section id="list" class="doc-section">
@@ -623,7 +636,7 @@ hxc validate --registry ~/registries/work</code></pre>
               <tr><td><code>--registry REGISTRY</code></td><td>Path to the registry (defaults to current or configured registry)</td></tr>
               <tr><td><code>--transport {stdio}</code></td><td>Transport protocol (default: stdio). Only <code>stdio</code> is currently supported.</td></tr>
               <tr><td><code>--capabilities</code></td><td>Show server capabilities (tools, resources, prompts) and exit without starting</td></tr>
-              <tr><td><code>--read-only</code></td><td>Start in read-only mode — only read tools are registered. Write tools (<code>create_entity</code>, <code>edit_entity</code>, <code>delete_entity</code>) are omitted from the server's capabilities.</td></tr>
+              <tr><td><code>--read-only</code></td><td>Start in read-only mode — only read tools are registered. Write tools (<code>create_entity</code>, <code>edit_entity</code>, <code>delete_entity</code>, <code>push_registry</code>) are omitted from the server's capabilities.</td></tr>
             </tbody>
           </table>
         </div>
