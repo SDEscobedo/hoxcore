@@ -46,3 +46,37 @@ def _patch_tmp_path_cleanup(tmp_path_factory, monkeypatch):
         )
 
     monkeypatch.setattr(shutil, "rmtree", safe_rmtree)
+
+
+@pytest.fixture
+def push_git(monkeypatch):
+    """Run Git with isolated configuration for push tests."""
+    import subprocess
+
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "Push Test")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "push@example.test")
+
+    def git(path, *args):
+        return subprocess.check_output(
+            ["git", "-C", str(path), *args], text=True
+        ).strip()
+
+    return git
+
+
+@pytest.fixture
+def push_repositories(tmp_path, push_git):
+    """Create a work tree on a custom branch and an empty bare remote."""
+    local = tmp_path / "local"
+    remote = tmp_path / "remote.git"
+    local.mkdir()
+    remote.mkdir()
+    push_git(local, "init")
+    push_git(local, "symbolic-ref", "HEAD", "refs/heads/work/topic")
+    push_git(local, "commit", "--allow-empty", "-m", "First change")
+    push_git(remote, "init", "--bare")
+    push_git(local, "remote", "add", "backup", str(remote))
+    return local, remote

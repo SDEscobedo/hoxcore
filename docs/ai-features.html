@@ -199,7 +199,7 @@ server.run_stdio()</code></pre>
       <!-- TOOLS -->
       <section id="tools" class="doc-section">
         <h2>Available Tools</h2>
-        <p>Tools are callable functions that the LLM can invoke to interact with your registry. HoxCore exposes seven tools: four read-only and three write tools.</p>
+        <p>An LLM can call these MCP tools to read, update, and publish your registry.</p>
  
         <div class="table-wrap">
           <table class="doc-table">
@@ -242,13 +242,18 @@ server.run_stdio()</code></pre>
                 <td>Write</td>
                 <td>Delete an entity from the registry. Returns a confirmation prompt when <code>force</code> is <code>false</code> (the default); set <code>force: true</code> to confirm.</td>
               </tr>
+              <tr>
+                <td><code>push_registry</code></td>
+                <td>Write</td>
+                <td>Push the current Git branch to its upstream. Set <code>dry_run</code> to <code>true</code> to list pending commits without pushing.</td>
+              </tr>
             </tbody>
           </table>
         </div>
  
         <div class="info-box">
           <h4>Read-only mode</h4>
-          <p>Start the server with <code>hxc mcp --read-only</code> to expose only the four read tools. Write tools (<code>create_entity</code>, <code>edit_entity</code>, <code>delete_entity</code>) are not registered and do not appear in the server's capabilities response. Use this when you want an LLM to observe your registry without being able to modify it.</p>
+          <p>Start the server with <code>hxc mcp --read-only</code> to expose only read tools. Write tools (<code>create_entity</code>, <code>edit_entity</code>, <code>delete_entity</code>, <code>push_registry</code>) are not registered and do not appear in the server's capabilities response. Use this when you want an LLM to observe your registry without being able to modify it.</p>
         </div>
  
         <h3 id="read-tools">Read tools</h3>
