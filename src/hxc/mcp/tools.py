@@ -5,6 +5,7 @@ This module provides tool implementations that allow LLMs to interact with
 HoxCore registries through the MCP protocol.
 """
 
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,15 +26,9 @@ from hxc.core.operations.delete import (
     EntityNotFoundError,
 )
 from hxc.core.operations.edit import DuplicateIdError as EditDuplicateIdError
-from hxc.core.operations.edit import (
-    EditOperation,
-    EditOperationError,
-)
+from hxc.core.operations.edit import EditOperation, EditOperationError
 from hxc.core.operations.edit import EntityNotFoundError as EditEntityNotFoundError
-from hxc.core.operations.edit import (
-    InvalidValueError,
-    NoChangesError,
-)
+from hxc.core.operations.edit import InvalidValueError, NoChangesError
 from hxc.core.operations.get import (
     GetPropertyOperation,
     GetPropertyOperationError,
@@ -48,6 +43,7 @@ from hxc.core.operations.list import (
     ListOperation,
     ListOperationError,
 )
+from hxc.core.operations.push import PushOperation, PushOperationError
 from hxc.core.operations.registry import (
     InvalidRegistryPathError,
     RegistryOperation,
@@ -1793,6 +1789,36 @@ def delete_entity_tool(
             "success": False,
             "error": f"Unexpected error: {e}",
             "identifier": identifier,
+        }
+
+
+def push_registry_tool(
+    dry_run: bool = False, registry_path: Optional[str] = None
+) -> Dict[str, Any]:
+    """Push the current Git branch of a registry.
+
+    Set dry_run to list pending commit subjects without pushing. Pass
+    registry_path to select a registry explicitly. Returns success, branch,
+    destination, commit count and any warning, or an error on failure.
+    """
+    try:
+        registry = (
+            _get_registry_path(registry_path) or registry_path or get_project_root()
+        )
+        if not registry:
+            raise PushOperationError(
+                "No registry found. Specify a valid registry_path."
+            )
+        result = PushOperation(registry).push(dry_run=dry_run)
+        return {"success": True, "message": result.message, **asdict(result)}
+    except PushOperationError as e:
+        return {"success": False, "error": str(e), "warning": e.warning}
+    except PathSecurityError as e:
+        return {"success": False, "error": f"Security error: {e}"}
+    except Exception:
+        return {
+            "success": False,
+            "error": "Unexpected error while pushing the registry.",
         }
 
 

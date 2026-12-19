@@ -34,6 +34,7 @@ from hxc.mcp.tools import (
     init_registry_tool,
     list_entities_tool,
     list_registries_tool,
+    push_registry_tool,
     search_entities_tool,
     set_registry_path_tool,
     validate_entity_tool,
@@ -115,6 +116,7 @@ class MCPServer:
                     "create_entity": create_entity_tool,
                     "edit_entity": edit_entity_tool,
                     "delete_entity": delete_entity_tool,
+                    "push_registry": push_registry_tool,
                     # Registry management tools (write operations)
                     "set_registry_path": set_registry_path_tool,
                     "clear_registry_path": clear_registry_path_tool,
@@ -675,6 +677,21 @@ class MCPServer:
                 },
                 "required": ["identifier"],
             },
+            "push_registry": {
+                "type": "object",
+                "properties": {
+                    "dry_run": {
+                        "type": "boolean",
+                        "description": "List pending commits without pushing",
+                        "default": False,
+                    },
+                    "registry_path": {
+                        "type": "string",
+                        "description": "Optional path to the registry",
+                    },
+                },
+                "required": [],
+            },
             # Registry management tools
             "get_registry_path": {
                 "type": "object",
@@ -866,7 +883,7 @@ def main() -> int:
     parser.add_argument(
         "--read-only",
         action="store_true",
-        help="Start in read-only mode: omit write tools (init_registry, create_entity, edit_entity, delete_entity, set_registry_path, clear_registry_path)",
+        help="Start in read-only mode: omit write tools (init_registry, create_entity, edit_entity, delete_entity, push_registry, set_registry_path, clear_registry_path)",
     )
 
     args = parser.parse_args()

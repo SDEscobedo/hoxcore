@@ -88,9 +88,10 @@
   --dur-slow: 350ms;
 }
 
-/* Dark mode */
+/* Dark mode: follow the OS unless the reader picked light with the toggle
+   (main.js sets html.light), so the toggle can switch a dark-OS page to light */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --color-background: #0f172a;
     --color-surface: #1e293b;
     --color-surface-dark: #263348;

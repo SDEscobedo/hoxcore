@@ -1,7 +1,7 @@
 # HoxCore
 
 <p align="center">
-    <img src="https://raw.githubusercontent.com/SDEscobedo/hoxcore/refs/heads/master/images/hoxcore_logo.jpg" alt="Hoxcore" width="400">
+    <img src="https://raw.githubusercontent.com/SDEscobedo/hoxcore/refs/heads/master/images/hoxcore_logo.svg" alt="Hoxcore" width="400">
 </p>
 
 
@@ -62,6 +62,7 @@ HoxCore manages your projects using a simple file-based system. It operates on a
 | `get` | Get a specific property from an entity |
 | `edit` | Edit properties of an entity |
 | `delete` | Delete an entity from the registry |
+| `push` | Push the registry repository’s current Git branch |
 | `validate` | Validate registry integrity |
 | `registry` | Manage registry location |
 | `mcp` | Start the MCP server for LLM access |
@@ -147,6 +148,21 @@ hxc delete <uid> --force
 hxc delete <uid> --no-commit
 ```
 
+#### Push Registry Commits
+
+```bash
+hxc push --dry-run
+hxc push --registry ~/registries/work
+```
+
+Dry run queries the push destination for the current branch tip and lists pending
+commit subjects without updating either repository. Push publishes the entire
+current branch, including commits outside the registry folder when the registry
+is inside a larger repository. With no upstream, it uses the sole configured
+remote and sets the upstream. Uncommitted changes trigger a warning. Push
+stops if the remote has commits missing locally and runs without prompting for
+credentials.
+
 **Getting Help**
 
 If you need more information about a specific command or general flags:
@@ -227,7 +243,7 @@ To restrict the assistant to read-only access, add `"--read-only"` to the args l
 
 ### Available Tools
 
-The MCP server exposes tools that an LLM can call. By default all seven tools are available; start with `--read-only` to expose only the four read tools.
+The MCP server exposes tools that an LLM can call. Start with `--read-only` to expose only read tools.
  
 | Tool | Type | Description |
 |---|---|---|
@@ -238,6 +254,7 @@ The MCP server exposes tools that an LLM can call. By default all seven tools ar
 | `create_entity` | Write | Create a new entity (program, project, mission, or action) in the registry |
 | `edit_entity` | Write | Update scalar fields or incrementally add/remove tags on an existing entity |
 | `delete_entity` | Write | Delete an entity; requires a two-step confirmation (`force=false` first, then `force=true`) |
+| `push_registry` | Write | Push the current Git branch, or list pending commits with `dry_run: true` |
 
 ### Available Resources
 
