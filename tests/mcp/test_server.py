@@ -763,3 +763,23 @@ class TestMCPServerIntegration:
             assert response["jsonrpc"] == "2.0"
             assert response["id"] == request["id"]
             assert "result" in response
+
+
+def test_push_registry_protocol_and_read_only(push_repositories):
+    local, _ = push_repositories
+    server = MCPServer(registry_path=str(local))
+    tools = {tool["name"]: tool for tool in server._handle_list_tools()["tools"]}
+    schema = tools["push_registry"]["inputSchema"]
+    assert schema["properties"]["dry_run"]["type"] == "boolean"
+    assert schema["properties"]["registry_path"]["type"] == "string"
+    result = server._handle_call_tool(
+        {"name": "push_registry", "arguments": {"dry_run": True}}
+    )
+    response = json.loads(result["content"][0]["text"])
+    assert response["success"]
+    assert response["subjects"] == ["First change"]
+
+    read_only = MCPServer(registry_path=str(local), read_only=True)
+    assert "push_registry" not in read_only.get_capabilities()["tools"]
+    with pytest.raises(ValueError, match="Unknown tool"):
+        read_only._handle_call_tool({"name": "push_registry"})
